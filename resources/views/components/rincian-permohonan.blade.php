@@ -6,6 +6,13 @@
             <span class="block text-sm text-netral-600">NIDN {{ $p->dosen->nidn ?? '-' }} · {{ $p->dosen->program_studi ?? '-' }}{{ $p->dosen->jabatan_fungsional ? ' · '.$p->dosen->jabatan_fungsional : '' }}</span>
         </x-rincian>
     @endif
+    <x-rincian label="Tim Pelaksana" ikon="users">
+        @if ($p->anggota->isEmpty() && $tampilDosen)
+            <span class="text-netral-600">Tanpa anggota (pengusul saja)</span>
+        @else
+            <x-daftar-tim :p="$p" />
+        @endif
+    </x-rincian>
     <x-rincian label="Kode Permohonan">{{ $p->kode_permohonan }}</x-rincian>
     <x-rincian label="Jenis Kegiatan">
         <span class="inline-flex items-center gap-1.5 font-semibold">

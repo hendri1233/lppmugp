@@ -6,6 +6,7 @@ use App\Enums\StatusPermohonan as S;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\PermohonanRequest;
 use App\Models\Permohonan;
+use App\Models\User;
 use App\Services\PermohonanService;
 use App\Services\TransisiTidakSah;
 use Illuminate\Http\JsonResponse;
@@ -26,8 +27,8 @@ class PermohonanController extends Controller
         $request->validate(['status' => ['nullable', Rule::in(array_keys(S::pilihan()))]]);
 
         $permohonan = Permohonan::query()
-            ->where('id_user', $request->user()->id)
-            ->with('suratTugas')
+            ->milikAtauAnggota($request->user())
+            ->with(['suratTugas', 'dosen'])
             ->cari($request->query('q'))
             ->when($request->query('status'), fn ($q, $s) => $q->where('status', $s))
             ->latest()
@@ -40,21 +41,39 @@ class PermohonanController extends Controller
     public function create(Request $request): View
     {
         $p = new Permohonan(['jenis_kegiatan' => 'Penelitian']);
+        $anggota = collect();
 
-        // Ajukan ulang: salin data dari permohonan yang ditolak (milik sendiri)
+        // Ajukan ulang: salin data (termasuk anggota tim) dari permohonan yang ditolak (milik sendiri)
         if ($idSalin = $request->integer('salin')) {
-            $asal = Permohonan::query()->where('id_user', $request->user()->id)->findOrFail($idSalin);
+            $asal = Permohonan::query()->where('id_user', $request->user()->id)->with('anggota')->findOrFail($idSalin);
             $p->fill($asal->only(['jenis_kegiatan', 'judul_kegiatan', 'lokasi', 'tujuan']));
             $p->tgl_mulai = $asal->tgl_mulai;
             $p->tgl_selesai = $asal->tgl_selesai;
+            $anggota = $asal->anggota;
         }
 
-        return view('dosen.permohonan.form', ['p' => $p, 'disalin' => (bool) $idSalin]);
+        return view('dosen.permohonan.form', $this->dataForm($request, $p, $anggota, (bool) $idSalin));
+    }
+
+    /** Data untuk formulir: daftar dosen terdaftar (pilihan anggota) dan anggota awal. */
+    private function dataForm(Request $request, Permohonan $p, $anggota, bool $disalin): array
+    {
+        $daftarDosen = User::query()->where('role', 'dosen')->where('aktif', true)
+            ->whereKeyNot($request->user()->id)->orderBy('nama_lengkap')
+            ->get(['id', 'nama_lengkap', 'nidn', 'program_studi'])
+            ->map(fn ($u) => ['id' => $u->id, 'nama' => $u->nama_lengkap, 'nidn' => $u->nidn, 'prodi' => $u->program_studi])
+            ->values();
+
+        $anggotaAwal = collect($anggota)->map(fn ($a) => [
+            'id_user' => $a->id_user, 'nama' => $a->nama, 'nidn' => $a->nidn, 'program_studi' => $a->program_studi,
+        ])->values();
+
+        return ['p' => $p, 'disalin' => $disalin, 'daftarDosen' => $daftarDosen, 'anggotaAwal' => $anggotaAwal];
     }
 
     public function store(PermohonanRequest $request): RedirectResponse|JsonResponse
     {
-        $p = $this->layanan->buat($request->user(), $request->dataKegiatan(), $request->file('proposal'), $request->kirim());
+        $p = $this->layanan->buat($request->user(), $request->dataKegiatan(), $request->file('proposal'), $request->kirim(), $request->dataAnggota());
 
         return $this->selesai($request, route('dosen.permohonan.show', $p), $request->kirim()
             ? 'Permohonan berhasil dikirim.'
@@ -63,19 +82,22 @@ class PermohonanController extends Controller
 
     public function show(Request $request, Permohonan $permohonan): View
     {
+        // Pemilik atau anggota tim terdaftar (dicek di PermohonanPolicy::view)
         $this->authorize('view', $permohonan);
-        abort_unless($permohonan->id_user === $request->user()->id, 403);
 
-        $permohonan->load(['riwayatStatus.pelaku', 'riwayatBerkas', 'suratTugas', 'dosen']);
+        $permohonan->load(['riwayatStatus.pelaku', 'riwayatBerkas', 'suratTugas', 'dosen', 'anggota']);
 
-        return view('dosen.permohonan.show', ['p' => $permohonan]);
+        return view('dosen.permohonan.show', [
+            'p' => $permohonan,
+            'sebagaiAnggota' => $permohonan->id_user !== $request->user()->id,
+        ]);
     }
 
-    public function edit(Permohonan $permohonan): View
+    public function edit(Request $request, Permohonan $permohonan): View
     {
         $this->authorize('update', $permohonan);
 
-        return view('dosen.permohonan.form', ['p' => $permohonan, 'disalin' => false]);
+        return view('dosen.permohonan.form', $this->dataForm($request, $permohonan, $permohonan->anggota, false));
     }
 
     public function update(PermohonanRequest $request, Permohonan $permohonan): RedirectResponse|JsonResponse
@@ -85,6 +107,7 @@ class PermohonanController extends Controller
         try {
             DB::transaction(function () use ($request, $permohonan) {
                 $permohonan->fill($request->dataKegiatan())->save();
+                $this->layanan->simpanAnggota($permohonan, $request->dataAnggota());
 
                 if ($request->hasFile('proposal')) {
                     $this->layanan->simpanBerkas($permohonan, $request->file('proposal'), $request->user());

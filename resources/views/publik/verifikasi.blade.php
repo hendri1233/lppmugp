@@ -14,6 +14,13 @@
                     <x-rincian label="Nomor Surat" ikon="file-text"><strong>{{ $surat->nomor_surat }}</strong></x-rincian>
                     <x-rincian label="Nama Dosen" ikon="user">{{ $p->dosen->nama_lengkap }}</x-rincian>
                     <x-rincian label="NIDN">{{ $p->dosen->nidn ?? '-' }}</x-rincian>
+                    @if ($p->anggota->isNotEmpty())
+                        <x-rincian label="Anggota Tim" ikon="users">
+                            <ol class="list-decimal space-y-0.5 pl-5">
+                                @foreach ($p->anggota as $a)<li>{{ $a->nama }}{{ $a->nidn ? ' (NIDN '.$a->nidn.')' : '' }}</li>@endforeach
+                            </ol>
+                        </x-rincian>
+                    @endif
                     <x-rincian label="Jenis Kegiatan">{{ $p->jenisLabel() }}</x-rincian>
                     <x-rincian label="Judul Kegiatan">{{ $p->judul_kegiatan }}</x-rincian>
                     <x-rincian label="Lokasi" ikon="map-pin">{{ $p->lokasi }}</x-rincian>

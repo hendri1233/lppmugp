@@ -57,16 +57,32 @@ class PermohonanService
         ]);
     }
 
-    /** Buat permohonan baru (sebagai draf atau langsung diajukan). */
-    public function buat(User $dosen, array $data, ?UploadedFile $file, bool $kirim): Permohonan
+    /**
+     * Ganti seluruh anggota tim permohonan.
+     *
+     * @param  array<int, array{id_user: ?int, nama: string, nidn: ?string, program_studi: ?string}>  $anggota
+     */
+    public function simpanAnggota(Permohonan $p, array $anggota): void
     {
-        return DB::transaction(function () use ($dosen, $data, $file, $kirim) {
+        $p->anggota()->delete();
+        foreach (array_values($anggota) as $i => $a) {
+            $p->anggota()->create([...$a, 'urutan' => $i + 1]);
+        }
+        $p->unsetRelation('anggota');
+    }
+
+    /** Buat permohonan baru (sebagai draf atau langsung diajukan). */
+    public function buat(User $dosen, array $data, ?UploadedFile $file, bool $kirim, array $anggota = []): Permohonan
+    {
+        return DB::transaction(function () use ($dosen, $data, $file, $kirim, $anggota) {
             $p = Permohonan::query()->create([
                 ...$data,
                 'kode_permohonan' => $this->buatKode(),
                 'id_user' => $dosen->id,
                 'status' => S::Draft,
             ]);
+
+            $this->simpanAnggota($p, $anggota);
 
             if ($file) {
                 $this->simpanBerkas($p, $file, $dosen);

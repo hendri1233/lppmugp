@@ -30,7 +30,7 @@ class SuratController extends Controller
                 ->with('galat', 'Surat hanya dapat diterbitkan untuk permohonan yang sudah disetujui Pimpinan.');
         }
 
-        $permohonan->load('dosen');
+        $permohonan->load(['dosen', 'anggota']);
 
         return view('admin.surat.terbitkan', [
             'p' => $permohonan,
@@ -50,7 +50,7 @@ class SuratController extends Controller
         }
         $nomor = mb_substr((string) $request->query('nomor', ''), 0, 60) ?: $this->layanan->usulanNomor($tanggal);
 
-        return $this->layanan->buatPdf($permohonan->load('dosen'), $nomor, $tanggal, null)->stream('pratinjau-surat-tugas.pdf');
+        return $this->layanan->buatPdf($permohonan->load(['dosen', 'anggota']), $nomor, $tanggal, null)->stream('pratinjau-surat-tugas.pdf');
     }
 
     public function terbitkan(Request $request, Permohonan $permohonan): RedirectResponse
@@ -78,7 +78,7 @@ class SuratController extends Controller
 
     public function sukses(Permohonan $permohonan): View|RedirectResponse
     {
-        $permohonan->load(['dosen', 'suratTugas']);
+        $permohonan->load(['dosen', 'anggota', 'suratTugas']);
         if (! $permohonan->suratTugas) {
             return redirect()->route('admin.surat.terbitkan', $permohonan);
         }

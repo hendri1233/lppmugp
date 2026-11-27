@@ -30,7 +30,7 @@ class PersetujuanController extends Controller
 
     public function show(Permohonan $permohonan): View
     {
-        $permohonan->load(['dosen', 'verifikator', 'riwayatStatus.pelaku', 'riwayatBerkas', 'suratTugas']);
+        $permohonan->load(['dosen', 'anggota', 'verifikator', 'riwayatStatus.pelaku', 'riwayatBerkas', 'suratTugas']);
 
         return view('pimpinan.persetujuan.show', ['p' => $permohonan]);
     }

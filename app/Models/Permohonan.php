@@ -52,6 +52,27 @@ class Permohonan extends Model
         return $this->belongsTo(User::class, 'id_penyetuju');
     }
 
+    /** Anggota tim (selain dosen pengusul/ketua). */
+    public function anggota(): HasMany
+    {
+        return $this->hasMany(AnggotaPermohonan::class, 'id_permohonan')->orderBy('urutan')->orderBy('id');
+    }
+
+    /** Apakah pengguna tercantum sebagai anggota tim (dosen terdaftar). */
+    public function adalahAnggota(User $user): bool
+    {
+        return $this->relationLoaded('anggota')
+            ? $this->anggota->contains('id_user', $user->id)
+            : $this->anggota()->where('id_user', $user->id)->exists();
+    }
+
+    /** Batasi ke permohonan milik dosen atau yang mencantumkannya sebagai anggota. */
+    public function scopeMilikAtauAnggota(Builder $q, User $user): Builder
+    {
+        return $q->where(fn ($w) => $w->where('id_user', $user->id)
+            ->orWhereHas('anggota', fn ($a) => $a->where('id_user', $user->id)));
+    }
+
     public function suratTugas(): HasOne
     {
         return $this->hasOne(SuratTugas::class, 'id_permohonan');

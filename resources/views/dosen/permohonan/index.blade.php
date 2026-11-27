@@ -53,6 +53,7 @@
                                 <span class="text-sm text-netral-600">{{ tgl_indo($p->created_at, true) }}</span>
                             </div>
                             <h3 class="mt-2 font-bold leading-snug text-netral-900">{{ $p->judul_kegiatan }}</h3>
+                            @if ($p->id_user !== auth()->id())<p class="mt-1 text-sm font-semibold text-ugp-700">Sebagai anggota tim · Ketua: {{ $p->dosen->nama_lengkap }}</p>@endif
                             <p class="mt-1 text-sm text-netral-600">{{ $p->kode_permohonan }} · {{ $p->jenis_kegiatan }}</p>
                             <div class="mt-3 flex gap-2">
                                 <x-tombol :href="route('dosen.permohonan.show', $p)" varian="sekunder" ukuran="sm" ikon="eye" class="flex-1">Detail</x-tombol>
@@ -68,7 +69,7 @@
                         <td class="whitespace-nowrap px-5 py-3.5 text-netral-600">{{ tgl_indo($p->created_at, true) }}</td>
                         <td class="whitespace-nowrap px-3 py-3.5 font-medium">{{ $p->kode_permohonan }}</td>
                         <td class="px-3 py-3.5">{{ $p->jenis_kegiatan }}</td>
-                        <td class="max-w-md px-3 py-3.5"><span class="line-clamp-2">{{ $p->judul_kegiatan }}</span></td>
+                        <td class="max-w-md px-3 py-3.5"><span class="line-clamp-2">{{ $p->judul_kegiatan }}</span>@if ($p->id_user !== auth()->id())<span class="mt-1 inline-flex rounded-full bg-ugp-100 px-2 py-0.5 text-xs font-semibold text-ugp-700">Sebagai anggota · Ketua: {{ $p->dosen->nama_lengkap }}</span>@endif</td>
                         <td class="px-3 py-3.5"><x-badge-status :status="$p->status" :terbit="(bool) $p->suratTugas" /></td>
                         <td class="whitespace-nowrap px-5 py-3.5 text-right">
                             <div class="inline-flex gap-1">

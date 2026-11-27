@@ -61,7 +61,7 @@ class LaporanQuery
         [$dari, $sampai] = $this->rentang();
         $f = $this->filter;
 
-        $q = Permohonan::query()->with(['dosen', 'suratTugas'])
+        $q = Permohonan::query()->with(['dosen', 'anggota', 'suratTugas'])
             ->where('status', '!=', 'draft')
             ->when($f['jenis'] ?? null, fn ($q, $j) => $q->where('jenis_kegiatan', $j))
             ->when($f['dosen'] ?? null, fn ($q, $d) => $q->where('id_user', $d))

@@ -35,7 +35,7 @@ class VerifikasiController extends Controller
 
     public function show(Permohonan $permohonan): View
     {
-        $permohonan->load(['dosen', 'riwayatStatus.pelaku', 'riwayatBerkas', 'suratTugas']);
+        $permohonan->load(['dosen', 'anggota', 'riwayatStatus.pelaku', 'riwayatBerkas', 'suratTugas']);
 
         return view('admin.verifikasi.show', ['p' => $permohonan]);
     }

@@ -9,6 +9,7 @@ Masuk di halaman **/masuk** memakai **Username/NIDN** dan **kata sandi**. Peran 
 1. **Ajukan surat tugas** — tekan tombol besar **"Ajukan Surat Tugas"** di Dasbor.
    - Identitas Anda terisi otomatis.
    - Pilih jenis kegiatan (Penelitian / Pengabdian), isi judul, lokasi, tanggal mulai dan selesai, tujuan (opsional).
+   - **Anggota Tim (opsional)**: Anda otomatis menjadi Ketua. Cari dosen terdaftar berdasarkan nama/NIDN lalu pilih, atau tekan **Tambah Manual** untuk anggota yang belum terdaftar (misalnya dosen dari kampus lain). Maksimal 10 anggota. Seluruh tim tercantum di surat tugas.
    - Belum punya format proposal? Tekan **Unduh Templat** di bagian Dokumen (templat menyesuaikan jenis kegiatan), isi, lalu simpan sebagai PDF.
    - Seret berkas proposal PDF (maks. 5 MB) ke kotak unggah, atau klik untuk memilih.
    - Tekan **Kirim Permohonan**. Belum lengkap? Tekan **Simpan Draf** dan lanjutkan nanti.
@@ -16,7 +17,8 @@ Masuk di halaman **/masuk** memakai **Username/NIDN** dan **kata sandi**. Peran 
 3. **Perlu Revisi** — kotak oranye berisi catatan Admin muncul di Dasbor dan halaman detail. Tekan **Perbaiki Sekarang**, perbaiki data atau unggah ulang PDF, lalu **Kirim Ulang Perbaikan**.
 4. **Ditolak** — baca alasan penolakan. Tekan **Ajukan Ulang** untuk membuat permohonan baru dengan data yang sudah tersalin.
 5. **Unduh surat** — setelah terbit, tekan **Unduh Surat Tugas** di Riwayat atau halaman detail.
-6. **Batalkan** — permohonan berstatus Draf/Diajukan dapat dibatalkan dari halaman detail.
+6. **Sebagai anggota tim** — permohonan dosen lain yang mencantumkan Anda sebagai anggota juga muncul di Riwayat Pengajuan (bertanda "Sebagai anggota"). Anda dapat melihat detail dan mengunduh surat tugasnya, tetapi hanya Ketua yang dapat mengubah atau membatalkan.
+7. **Batalkan** — permohonan berstatus Draf/Diajukan dapat dibatalkan dari halaman detail.
 7. **Profil** — ubah nama, email, no. HP, program studi, jabatan fungsional, dan kata sandi.
 
 ## B. Admin LPPM

@@ -22,6 +22,10 @@
         table.identitas td { padding: 2px 0; vertical-align: top; }
         table.identitas td.lbl { width: 150px; }
         table.identitas td.sep { width: 18px; }
+        table.tim { width: 100%; border-collapse: collapse; margin: 6px 0 12px; font-size: 11pt; line-height: 1.3; }
+        table.tim th, table.tim td { border: 0.8px solid #000; padding: 4px 6px; vertical-align: top; text-align: left; }
+        table.tim th { background: #E6EEFB; font-weight: bold; text-align: center; }
+        table.tim td.c { text-align: center; }
         .ttd { width: 290px; margin-left: auto; margin-top: 20px; }
         .ttd p { text-align: left; margin: 0; }
         .ttd .qr { margin: 6px 0; }
@@ -54,12 +58,39 @@
     <div style="margin-top: 18px;">
         <p>{{ $atur['paragraf_pembuka'] }}</p>
 
-        <table class="identitas">
-            <tr><td class="lbl">Nama</td><td class="sep">:</td><td><strong>{{ $p->dosen->nama_lengkap }}</strong></td></tr>
-            <tr><td class="lbl">NIDN</td><td class="sep">:</td><td>{{ $p->dosen->nidn ?? '-' }}</td></tr>
-            <tr><td class="lbl">Jabatan Fungsional</td><td class="sep">:</td><td>{{ $p->dosen->jabatan_fungsional ?: '-' }}</td></tr>
-            <tr><td class="lbl">Program Studi</td><td class="sep">:</td><td>{{ $p->dosen->program_studi ?: '-' }}</td></tr>
-        </table>
+        @if ($p->anggota->isEmpty())
+            <table class="identitas">
+                <tr><td class="lbl">Nama</td><td class="sep">:</td><td><strong>{{ $p->dosen->nama_lengkap }}</strong></td></tr>
+                <tr><td class="lbl">NIDN</td><td class="sep">:</td><td>{{ $p->dosen->nidn ?? '-' }}</td></tr>
+                <tr><td class="lbl">Jabatan Fungsional</td><td class="sep">:</td><td>{{ $p->dosen->jabatan_fungsional ?: '-' }}</td></tr>
+                <tr><td class="lbl">Program Studi</td><td class="sep">:</td><td>{{ $p->dosen->program_studi ?: '-' }}</td></tr>
+            </table>
+        @else
+            {{-- Tim pelaksana: ketua + anggota --}}
+            <table class="tim">
+                <thead>
+                    <tr><th style="width:26px">No</th><th>Nama</th><th style="width:92px">NIDN</th><th>Program Studi</th><th style="width:70px">Jabatan dalam Tim</th></tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="c">1</td>
+                        <td><strong>{{ $p->dosen->nama_lengkap }}</strong></td>
+                        <td>{{ $p->dosen->nidn ?? '-' }}</td>
+                        <td>{{ $p->dosen->program_studi ?: '-' }}</td>
+                        <td class="c">Ketua</td>
+                    </tr>
+                    @foreach ($p->anggota as $i => $a)
+                        <tr>
+                            <td class="c">{{ $i + 2 }}</td>
+                            <td>{{ $a->nama }}</td>
+                            <td>{{ $a->nidn ?: '-' }}</td>
+                            <td>{{ $a->program_studi ?: '-' }}</td>
+                            <td class="c">Anggota</td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        @endif
 
         <p>Untuk melaksanakan kegiatan {{ $p->jenis_kegiatan === 'Pengabdian' ? 'Pengabdian kepada Masyarakat (PkM)' : 'Penelitian' }} dengan rincian sebagai berikut:</p>
 

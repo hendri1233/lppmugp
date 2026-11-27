@@ -27,7 +27,8 @@ Hal-hal yang tidak tercantum tegas di PRD diputuskan dengan opsi paling sederhan
 20. **Lupa kata sandi** selalu menampilkan pesan yang sama, terdaftar atau tidak, agar daftar email tidak bocor.
 21. **Hapus pengguna** hanya untuk akun tanpa data permohonan/surat; selain itu gunakan Nonaktifkan.
 22. **Templat proposal**: templat bawaan (.docx, dibuat otomatis dengan PHPWord) memakai struktur proposal umum — sampul, halaman pengesahan, ringkasan, bab pendahuluan/tinjauan pustaka/metode (penelitian) atau analisis situasi/solusi/metode/kelayakan tim (PkM), biaya & jadwal, daftar pustaka, lampiran. **Ganti dengan format resmi LPPM** lewat Pengaturan bila ada. Berkas templat disimpan di `storage/app/private/templat` dan hanya dapat diunduh pengguna yang sudah masuk.
-23. **Tanda tangan**: surat disahkan secara elektronik dengan QR verifikasi dan nama penandatangan; belum ada unggahan gambar tanda tangan basah.
+23. **Anggota tim** (tabel `anggota_permohonan`): dosen pengusul otomatis menjadi Ketua. Anggota bisa dosen terdaftar (data nama/NIDN/prodi diambil dari akunnya) atau diketik manual (nama wajib, NIDN & prodi/instansi opsional). Maksimal 10 anggota; pengusul sendiri dan anggota ganda diabaikan. Anggota terdaftar boleh melihat permohonan, mengunduh proposal dan surat, serta menerima notifikasi saat surat terbit, tetapi tidak dapat mengubah/membatalkan. Di surat tugas, bila ada anggota, identitas ditampilkan sebagai tabel tim (No, Nama, NIDN, Program Studi, Jabatan dalam Tim). Anggota disalin saat "Ajukan Ulang".
+24. **Tanda tangan**: surat disahkan secara elektronik dengan QR verifikasi dan nama penandatangan; belum ada unggahan gambar tanda tangan basah.
 
 ## Pertanyaan Terbuka (PRD Bagian 20) — nilai bawaan yang dipakai
 | Pertanyaan | Nilai bawaan | Cara mengubah |

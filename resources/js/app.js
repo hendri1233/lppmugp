@@ -83,6 +83,54 @@ Alpine.data('unggahBerkas', (maksMb = 5, namaAwal = '') => ({
     },
 }));
 
+/* ------------------------------------------------------------------
+ * Anggota tim: pilih dosen terdaftar (pencarian) atau ketik manual
+ * ------------------------------------------------------------------ */
+Alpine.data('anggotaTim', (daftar = [], awal = [], maks = 10) => ({
+    daftar,
+    anggota: awal.map((a) => ({ ...a, kunci: Math.random() })),
+    cari: '',
+    bukaHasil: false,
+    sorot: 0,
+    get penuh() {
+        return this.anggota.length >= maks;
+    },
+    get hasil() {
+        const k = this.cari.trim().toLowerCase();
+        const dipilih = this.anggota.map((a) => a.id_user).filter(Boolean);
+        return this.daftar
+            .filter((d) => !dipilih.includes(d.id))
+            .filter((d) => !k || d.nama.toLowerCase().includes(k) || (d.nidn || '').includes(k))
+            .slice(0, 8);
+    },
+    pilih(d) {
+        if (!d || this.penuh) return;
+        this.anggota.push({ id_user: d.id, nama: d.nama, nidn: d.nidn, program_studi: d.prodi, kunci: Math.random() });
+        this.cari = '';
+        this.bukaHasil = false;
+        this.sorot = 0;
+    },
+    tambahManual() {
+        if (this.penuh) return;
+        this.anggota.push({ id_user: null, nama: this.cari.trim(), nidn: '', program_studi: '', kunci: Math.random() });
+        this.cari = '';
+        this.bukaHasil = false;
+        this.$nextTick(() => {
+            const kolom = this.$root.querySelectorAll('[data-nama-manual]');
+            kolom[kolom.length - 1]?.focus();
+        });
+    },
+    hapus(i) {
+        this.anggota.splice(i, 1);
+    },
+    tombol(e) {
+        if (e.key === 'ArrowDown') { e.preventDefault(); this.bukaHasil = true; this.sorot = Math.min(this.sorot + 1, this.hasil.length - 1); }
+        if (e.key === 'ArrowUp') { e.preventDefault(); this.sorot = Math.max(this.sorot - 1, 0); }
+        if (e.key === 'Enter') { e.preventDefault(); this.hasil.length ? this.pilih(this.hasil[this.sorot]) : this.tambahManual(); }
+        if (e.key === 'Escape') { this.bukaHasil = false; }
+    },
+}));
+
 Alpine.start();
 
 /* ------------------------------------------------------------------

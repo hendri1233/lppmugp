@@ -17,7 +17,7 @@
             @can('update', $p)
                 <x-tombol :href="route('dosen.permohonan.edit', $p)" ukuran="lg" ikon="pencil">{{ $p->status === S::Revisi ? 'Perbaiki dan Kirim Ulang' : 'Lanjutkan Draf' }}</x-tombol>
             @endcan
-            @if ($p->status === S::Ditolak)
+            @if ($p->status === S::Ditolak && ! $sebagaiAnggota)
                 <x-tombol :href="route('dosen.permohonan.create', ['salin' => $p->id])" ukuran="lg" ikon="copy">Ajukan Ulang</x-tombol>
             @endif
             @can('cancel', $p)
@@ -26,19 +26,22 @@
         </div>
     </div>
 
+    @if ($sebagaiAnggota)
+        <x-peringatan tipe="info" class="mb-6">Anda tercantum sebagai <strong>anggota tim</strong> pada permohonan ini. Permohonan diajukan dan dikelola oleh {{ $p->dosen->nama_lengkap }} (ketua).</x-peringatan>
+    @endif
     {{-- Catatan revisi / penolakan (menonjol) --}}
     @if ($p->status === S::Revisi && $p->catatan_revisi)
         <x-peringatan tipe="peringatan" judul="Permohonan Anda perlu revisi" class="mb-6">
             <p class="whitespace-pre-line">{{ $p->catatan_revisi }}</p>
             <x-slot:aksi>
-                <x-tombol :href="route('dosen.permohonan.edit', $p)" ukuran="sm" ikon="pencil">Perbaiki Sekarang</x-tombol>
+                @can('update', $p)<x-tombol :href="route('dosen.permohonan.edit', $p)" ukuran="sm" ikon="pencil">Perbaiki Sekarang</x-tombol>@endcan
             </x-slot:aksi>
         </x-peringatan>
     @elseif ($p->status === S::Ditolak)
         <x-peringatan tipe="galat" judul="Permohonan ditolak" class="mb-6">
             <p class="whitespace-pre-line">{{ $p->alasan_penolakan }}</p>
             <x-slot:aksi>
-                <x-tombol :href="route('dosen.permohonan.create', ['salin' => $p->id])" ukuran="sm" varian="sekunder" ikon="copy">Ajukan Ulang dengan Data Ini</x-tombol>
+                @unless ($sebagaiAnggota)<x-tombol :href="route('dosen.permohonan.create', ['salin' => $p->id])" ukuran="sm" varian="sekunder" ikon="copy">Ajukan Ulang dengan Data Ini</x-tombol>@endunless
             </x-slot:aksi>
         </x-peringatan>
     @elseif ($p->status === S::Disetujui && ! $p->suratTugas)
@@ -60,7 +63,7 @@
     <div class="grid gap-6 xl:grid-cols-[1fr_1.1fr]">
         <div class="space-y-6">
             <x-kartu judul="Rincian Permohonan" ikon="file-text">
-                <x-rincian-permohonan :p="$p" :tampil-dosen="false" />
+                <x-rincian-permohonan :p="$p" :tampil-dosen="$sebagaiAnggota" />
             </x-kartu>
             <x-kartu judul="Riwayat Status" ikon="history">
                 <x-tabel-riwayat :p="$p" />

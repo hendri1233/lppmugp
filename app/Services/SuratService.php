@@ -103,7 +103,7 @@ class SuratService
                 'diterbitkan_oleh' => $admin->id,
             ]);
 
-            $pdf = $this->buatPdf($p->load('dosen'), $nomor, $tanggal, route('verifikasi.publik', $kode));
+            $pdf = $this->buatPdf($p->load(['dosen', 'anggota']), $nomor, $tanggal, route('verifikasi.publik', $kode));
             Storage::disk('local')->put($path, $pdf->output());
 
             $this->permohonan->catatRiwayat($p, $admin, S::Disetujui->value, 'terbit', "Surat tugas terbit dengan nomor {$nomor}.");
@@ -112,6 +112,14 @@ class SuratService
                 Notifier::kirim($p->dosen, 'Surat tugas telah terbit',
                     "Surat tugas Anda nomor {$nomor} telah terbit. Silakan unduh.",
                     route('dosen.permohonan.show', $p));
+                // Anggota tim yang terdaftar juga diberi tahu
+                $anggota = User::query()->whereIn('id', $p->anggota()->whereNotNull('id_user')->pluck('id_user'))
+                    ->whereKeyNot($p->id_user)->get();
+                if ($anggota->isNotEmpty()) {
+                    Notifier::kirim($anggota, 'Surat tugas telah terbit',
+                        "Anda tercantum sebagai anggota tim pada surat tugas nomor {$nomor}. Silakan unduh.",
+                        route('dosen.permohonan.show', $p));
+                }
                 LogAktivitas::catat('terbitkan_surat', "Menerbitkan surat {$nomor} untuk {$p->kode_permohonan}.");
             });
 
@@ -144,7 +152,7 @@ class SuratService
     public function pastikanBerkas(SuratTugas $s): string
     {
         if (! Storage::disk('local')->exists($s->file_surat)) {
-            $pdf = $this->buatPdf($s->permohonan->load('dosen'), $s->nomor_surat, $s->tanggal_terbit, $s->urlVerifikasi());
+            $pdf = $this->buatPdf($s->permohonan->load(['dosen', 'anggota']), $s->nomor_surat, $s->tanggal_terbit, $s->urlVerifikasi());
             Storage::disk('local')->put($s->file_surat, $pdf->output());
         }
 

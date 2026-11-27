@@ -20,7 +20,7 @@
                 <td style="text-align:center">{{ $i + 1 }}</td>
                 <td style="white-space:nowrap">{{ $p->suratTugas?->nomor_surat ?? '-' }}</td>
                 <td style="white-space:nowrap">{{ tgl_indo($p->suratTugas?->tanggal_terbit ?? $p->created_at, true) }}</td>
-                <td>{{ $p->dosen->nama_lengkap }}</td>
+                <td>{{ $p->dosen->nama_lengkap }}@if ($p->anggota->isNotEmpty())<br><span style="font-size:90%;color:#444">Anggota: {{ $p->anggota->pluck("nama")->implode(", ") }}</span>@endif</td>
                 <td>{{ $p->dosen->nidn }}</td>
                 <td>{{ $p->judul_kegiatan }}</td>
                 <td>{{ $p->jenis_kegiatan }}</td>

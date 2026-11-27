@@ -41,7 +41,7 @@ class PermohonanController extends Controller
 
     public function show(Permohonan $permohonan): View
     {
-        $permohonan->load(['dosen', 'verifikator', 'penyetuju', 'riwayatStatus.pelaku', 'riwayatBerkas', 'suratTugas']);
+        $permohonan->load(['dosen', 'anggota', 'verifikator', 'penyetuju', 'riwayatStatus.pelaku', 'riwayatBerkas', 'suratTugas']);
 
         return view('admin.permohonan.show', ['p' => $permohonan]);
     }

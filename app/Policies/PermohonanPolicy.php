@@ -12,7 +12,8 @@ class PermohonanPolicy
 {
     public function view(User $user, Permohonan $p): bool
     {
-        return $user->isAdmin() || $user->isPimpinan() || $p->id_user === $user->id;
+        return $user->isAdmin() || $user->isPimpinan() || $p->id_user === $user->id
+            || ($user->isDosen() && $p->adalahAnggota($user)); // anggota tim boleh melihat & mengunduh surat
     }
 
     public function update(User $user, Permohonan $p): bool

@@ -91,6 +91,10 @@
 
                 <x-area-teks name="tujuan" label="Tujuan Singkat (opsional)" :value="$p->tujuan" baris="3" maxlength="2000"
                     bantuan="Jelaskan secara singkat tujuan kegiatan. Boleh dikosongkan." />
+
+                <div class="border-t border-netral-200 pt-5">
+                    <x-pilih-anggota :daftar-dosen="$daftarDosen" :anggota-awal="$anggotaAwal" />
+                </div>
             </div>
         </x-kartu>
 

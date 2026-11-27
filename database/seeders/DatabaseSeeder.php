@@ -1,0 +1,73 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Pengaturan;
+use App\Models\ProgramStudi;
+use App\Models\TahunAkademik;
+use App\Models\User;
+use Illuminate\Database\Seeder;
+
+/**
+ * Data awal: pengaturan, data master, akun admin, akun pimpinan sementara, dan daftar dosen.
+ * PERINGATAN: ganti kata sandi bawaan setelah login pertama.
+ */
+class DatabaseSeeder extends Seeder
+{
+    public function run(): void
+    {
+        Pengaturan::simpan(Pengaturan::BAWAAN);
+
+        foreach ([
+            ['Teknik Informatika', 'Fakultas Teknik'],
+            ['Teknik Sipil', 'Fakultas Teknik'],
+            ['Agroteknologi', 'Fakultas Pertanian'],
+            ['Manajemen', 'Fakultas Ekonomi'],
+            ['Pendidikan Guru Sekolah Dasar (PGSD)', 'Fakultas Keguruan dan Ilmu Pendidikan'],
+        ] as [$nama, $fak]) {
+            ProgramStudi::query()->updateOrCreate(['nama' => $nama], ['fakultas' => $fak]);
+        }
+
+        TahunAkademik::query()->updateOrCreate(['nama' => '2025/2026'], ['tanggal_mulai' => '2025-09-01', 'tanggal_selesai' => '2026-08-31', 'aktif' => false]);
+        TahunAkademik::query()->updateOrCreate(['nama' => '2026/2027'], ['tanggal_mulai' => '2026-09-01', 'tanggal_selesai' => '2027-08-31', 'aktif' => true]);
+
+        // Admin LPPM
+        User::query()->updateOrCreate(['username' => 'syfa'], [
+            'nama_lengkap' => 'Syfa', 'email' => 'syfa@ugp.ac.id',
+            'password' => 'admin', 'role' => 'admin', 'aktif' => true,
+        ]);
+
+        // Pimpinan sementara (ubah nama/akun di menu Data Pengguna)
+        User::query()->updateOrCreate(['username' => 'pimpinan'], [
+            'nama_lengkap' => 'Ketua LPPM UGP', 'email' => 'ketua.lppm@ugp.ac.id',
+            'password' => 'Pimpinan#2026', 'role' => 'pimpinan', 'aktif' => true,
+        ]);
+
+        // Dosen: username = NIDN, kata sandi awal Dosen#2026
+        $dosen = [
+            ['Rayuwati, M.Kom', '0127028402'],
+            ['Husna Gemasih, S.Inf., M.Cs', '1315029001'],
+            ['Drs. Amna, M.IT', '109047001'],
+            ['Muhammad Ihsan, S.T., M.Sc', '1322028601'],
+            ['Lenawati Asry, S.Ag., M.A', '1311097701'],
+            ['Shira Thani, S.H., M.H', '1308029001'],
+            ['Yeni Tirtasari, S.Pd., M.Pfi', '1307099002'],
+            ['Richasanty Septima, S.Si., M.Mat', '1330098501'],
+            ['Ira Zulfa, ST., M.Cs.', '1324069001'],
+            ['Amru Bin As, S.Pd., M.Pd', '1314087701'],
+            ['Hendri Syahputra, S.T., M.T.', '1316128202'],
+        ];
+
+        foreach ($dosen as [$nama, $nidn]) {
+            User::query()->updateOrCreate(['nidn' => $nidn], [
+                'nama_lengkap' => $nama,
+                'username' => $nidn,
+                // Email sementara (wajib unik); dosen dapat menggantinya di menu Profil
+                'email' => $nidn.'@dosen.ugp.ac.id',
+                'password' => 'Dosen#2026',
+                'role' => 'dosen',
+                'aktif' => true,
+            ]);
+        }
+    }
+}

@@ -1,0 +1,126 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/plus-jakarta-sans';
+
+@source '../views';
+@source '../../app';
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+
+/* Token desain LPPM UGP (PRD Bagian 9.2) */
+@theme {
+    --font-sans: 'Plus Jakarta Sans Variable', 'Inter', ui-sans-serif, system-ui, sans-serif;
+
+    --color-ugp-900: #0b2a5b;
+    --color-ugp-800: #0e3470;
+    --color-ugp-700: #123f8a;
+    --color-ugp-500: #2f66c8;
+    --color-ugp-200: #c7d7f4;
+    --color-ugp-100: #e6eefb;
+    --color-ugp-50: #f5f8fd;
+
+    --color-emas-500: #c9a227;
+    --color-emas-600: #a8861c;
+    --color-emas-100: #faf3dc;
+
+    --color-netral-900: #1f2937;
+    --color-netral-600: #4b5563;
+    --color-netral-400: #9ca3af;
+    --color-netral-200: #e5e7eb;
+    --color-netral-100: #f3f4f6;
+    --color-putih: #ffffff;
+
+    --color-status-draf-bg: #f3f4f6;
+    --color-status-draf-fg: #374151;
+    --color-status-diajukan-bg: #fef3c7;
+    --color-status-diajukan-fg: #92400e;
+    --color-status-revisi-bg: #ffedd5;
+    --color-status-revisi-fg: #9a3412;
+    --color-status-diverifikasi-bg: #dbeafe;
+    --color-status-diverifikasi-fg: #1e40af;
+    --color-status-disetujui-bg: #dcfce7;
+    --color-status-disetujui-fg: #166534;
+    --color-status-ditolak-bg: #fee2e2;
+    --color-status-ditolak-fg: #991b1b;
+
+    --color-sukses: #16a34a;
+    --color-sukses-tua: #15803d;
+    --color-peringatan: #d97706;
+    --color-peringatan-tua: #b45309;
+    --color-bahaya: #dc2626;
+    --color-bahaya-tua: #b91c1c;
+    --color-info: #2563eb;
+}
+
+@layer base {
+    html {
+        -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+        font-size: 1rem;
+        line-height: 1.5;
+    }
+
+    /* Cincin fokus biru yang jelas untuk navigasi keyboard */
+    :focus-visible {
+        outline: 3px solid var(--color-ugp-500);
+        outline-offset: 2px;
+        border-radius: 6px;
+    }
+
+    img,
+    iframe {
+        max-width: 100%;
+    }
+
+    [x-cloak] {
+        display: none !important;
+    }
+
+    input[type='date']::-webkit-calendar-picker-indicator {
+        cursor: pointer;
+    }
+}
+
+@layer components {
+    .kolom-input {
+        @apply block w-full min-h-11 rounded-lg border border-netral-200 bg-white px-3.5 py-2.5 text-base text-netral-900 shadow-xs transition placeholder:text-netral-400 hover:border-netral-400 focus:border-ugp-500 focus:outline-none focus:ring-3 focus:ring-ugp-500/25 disabled:cursor-not-allowed disabled:bg-netral-100 read-only:bg-netral-100;
+    }
+
+    .kolom-input.galat {
+        @apply border-bahaya focus:border-bahaya focus:ring-bahaya/20;
+    }
+
+    .label-input {
+        @apply mb-1.5 block text-sm font-semibold text-netral-900;
+    }
+
+    .tautan {
+        @apply font-semibold text-ugp-700 underline-offset-2 hover:text-ugp-500 hover:underline;
+    }
+
+    .judul-garis::after {
+        content: '';
+        @apply mt-2 block h-1 w-12 rounded-full bg-emas-500;
+    }
+
+    .sedang-memuat {
+        @apply pointer-events-none opacity-80;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+@media print {
+    .tanpa-cetak {
+        display: none !important;
+    }
+}

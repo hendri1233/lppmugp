@@ -17,12 +17,13 @@
                     </select>
                     @error('role')<p class="mt-1.5 text-sm font-medium text-bahaya-tua">{{ $message }}</p>@enderror
                 </div>
-                <x-input name="username" label="Username" :value="$u->username" wajib maxlength="50" autocapitalize="none"
-                    bantuan="Untuk dosen, gunakan NIDN sebagai username." />
-                <div x-show="role === 'dosen'">
-                    <x-input name="nidn" label="NIDN" :value="$u->nidn" inputmode="numeric" maxlength="20" bantuan="Wajib untuk dosen." />
+                <div x-show="role !== 'dosen'">
+                    <x-input name="username" label="Username" :value="$u->username" wajib maxlength="50" autocapitalize="none" x-bind:disabled="role === 'dosen'" />
                 </div>
-                <x-input name="email" type="email" label="Email" :value="$u->email" wajib inputmode="email" maxlength="120" />
+                <div x-show="role === 'dosen'">
+                    <x-input name="nidn" label="NIDN" :value="$u->nidn" inputmode="numeric" maxlength="20" bantuan="Wajib untuk dosen. NIDN akan otomatis digunakan sebagai username." />
+                </div>
+                <x-input name="email" type="email" label="Email (opsional)" :value="$u->email" inputmode="email" maxlength="120" />
                 <x-input name="no_hp" type="tel" label="No. HP" :value="$u->no_hp" inputmode="tel" maxlength="20" />
                 <div>
                     <label for="f-program_studi" class="label-input">Program Studi</label>

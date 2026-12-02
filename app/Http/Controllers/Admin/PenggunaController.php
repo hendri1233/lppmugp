@@ -152,13 +152,16 @@ class PenggunaController extends Controller
     private function validasi(Request $request, ?User $u = null): array
     {
         $role = $request->input('role');
+        if ($role === 'dosen') {
+            $request->merge(['username' => $request->input('nidn')]);
+        }
 
         $data = $request->validate([
             'nama_lengkap' => ['required', 'string', 'max:100'],
             'role' => ['required', Rule::in(array_keys(User::LABEL_ROLE))],
             'username' => ['required', 'string', 'max:50', 'alpha_dash', Rule::unique('users', 'username')->ignore($u?->id)],
             'nidn' => [$role === 'dosen' ? 'required' : 'nullable', 'nullable', 'digits_between:8,20', Rule::unique('users', 'nidn')->ignore($u?->id)],
-            'email' => ['required', 'email', 'max:120', Rule::unique('users', 'email')->ignore($u?->id)],
+            'email' => ['nullable', 'email', 'max:120', Rule::unique('users', 'email')->ignore($u?->id)],
             'no_hp' => ['nullable', 'string', 'max:20', 'regex:/^[0-9+\-\s]{8,20}$/'],
             'program_studi' => ['nullable', 'string', 'max:100'],
             'jabatan_fungsional' => ['nullable', 'string', 'max:50'],
@@ -173,6 +176,7 @@ class PenggunaController extends Controller
         unset($data['password']);
         $data['aktif'] = $request->boolean('aktif', true);
         $data['nidn'] = filled($data['nidn'] ?? null) ? $data['nidn'] : null;
+        $data['email'] = filled($data['email'] ?? null) ? $data['email'] : null;
 
         return $data;
     }

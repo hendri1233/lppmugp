@@ -56,6 +56,42 @@ class DatabaseSeeder extends Seeder
             ['Ira Zulfa, ST., M.Cs.', '1324069001'],
             ['Amru Bin As, S.Pd., M.Pd', '1314087701'],
             ['Hendri Syahputra, S.T., M.T.', '1316128202'],
+            ['Ratnawati', '0121076501'],
+            ['Rahma Diana', '1301019402'],
+            ['Rizki Ananda', '0112119101'],
+            ['Irna Hidayah', '1326089202'],
+            ['Basyirah', '0117056901'],
+            ['Erna', '0101118203'],
+            ['Ramiati', '130608840'],
+            ['Suknah', '0115087104'],
+            ['Elisa Khairani', '0102047501'],
+            ['Viana Safrida', '1323088501'],
+            ['Bambang Surahman', '0104027403'],
+            ['Muhsin Efendi', '1318048502'],
+            ['Anna Permatasari Kamarudin', '0104037101'],
+            ['Ridha Yuniara', '1311069302'],
+            ['Mawarni Fatma', '0113076101'],
+            ['Sukanto', '8994460022'],
+            ['Sabri', '1306057901'],
+            ['Erita', '1314027501'],
+            ['Whin Themas Mico Saputra', '1330089301'],
+            ['Rahmadi Asri, S.Inf., M.Kom', '1328089001'],
+            ['Ratna Dewi, S.Kom., M.Kom', '1305109002'],
+            ['Zulida Susanti', '1316078501'],
+            ['Mahmuda Saputra, S.Kom., M.Kom', '1326098901'],
+        ];
+
+        $nomorHp = [
+            '0127028402' => '085270991819',
+            '1322028601' => '081375751515',
+            '1311097701' => '082369455816',
+            '1330098501' => '085277477199',
+            '1324069001' => '082165082997',
+            '1314087701' => '085362234587',
+            '1316128202' => '082168780927',
+            '1328089001' => '085296020902',
+            '1305109002' => '08527613125',
+            '1326098901' => '081229472841',
         ];
 
         foreach ($dosen as [$nama, $nidn]) {
@@ -67,6 +103,7 @@ class DatabaseSeeder extends Seeder
                 'password' => 'Dosen#2026',
                 'role' => 'dosen',
                 'aktif' => true,
+                'no_hp' => $nomorHp[$nidn] ?? null,
             ]);
         }
     }
